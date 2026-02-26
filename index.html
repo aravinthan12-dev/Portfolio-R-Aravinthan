@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="Interactive portfolio of R Aravinthan" />
+    <title>R Aravinthan | Portfolio</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        background: #000;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      :root {
+        --neon: #00ffcc;
+        --avatar-size: 360px;
+        --icon-size: 120px;
+        --orbit-distance: 280px;
+      }
+
+      /* CURSOR LIGHT */
+      .cursor-light {
+        position: fixed;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          rgba(0, 255, 204, 0.35),
+          rgba(0, 255, 204, 0) 65%
+        );
+        transform: translate(-50%, -50%);
+        z-index: 50;
+        opacity: 0;
+        transition:
+          opacity 0.3s ease,
+          transform 0.05s ease;
+      }
+
+      /* MINI MENU BUTTON */
+      .menu-toggle {
+        position: fixed;
+        top: 22px;
+        right: 30px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #111;
+        border: 1px solid #fff;
+        color: white;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 20;
+      }
+
+      /* SUB MENU */
+      .sub-menu {
+        position: fixed;
+        top: 80px;
+        right: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        z-index: 19;
+      }
+
+      .sub-menu.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .sub-menu a {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #111;
+        border: 1px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+
+      .sub-menu a svg {
+        width: 22px;
+        height: 22px;
+        stroke: white;
+        fill: none;
+        overflow: visible;
+      }
+
+      .sub-menu a.gear svg {
+        width: 18px; /* smaller than others */
+        height: 18px;
+        transform: translateX(2px); /* optical centering */
+      }
+
+      .sub-menu a:hover {
+        background: var(--neon);
+      }
+      .sub-menu a:hover svg {
+        stroke: #000;
+      }
+
+      /* HERO */
+      .hero {
+        height: 100vh;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.15) 0,
+            rgba(255, 255, 255, 0.15) 2px,
+            transparent 2px,
+            transparent 80px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.15) 0,
+            rgba(255, 255, 255, 0.15) 2px,
+            transparent 2px,
+            transparent 80px
+          );
+        animation: gridMove 25s linear infinite;
+        z-index: 0;
+      }
+
+      @keyframes gridMove {
+        to {
+          background-position:
+            400px 400px,
+            400px 400px;
+        }
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle, transparent, #000 70%);
+        z-index: 1;
+      }
+
+      /* AVATAR */
+      .avatar-container {
+        position: relative;
+        width: var(--avatar-size);
+        height: var(--avatar-size);
+        z-index: 3;
+      }
+
+      .avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--neon);
+        transition:
+          transform 0.4s ease,
+          box-shadow 0.4s ease;
+      }
+
+      .avatar-container:hover .avatar {
+        transform: scale(1.06);
+        box-shadow: 0 0 45px rgba(0, 255, 204, 0.7);
+      }
+
+      /* ORBITING ICONS */
+      .icon {
+        position: absolute;
+        width: var(--icon-size);
+        height: var(--icon-size);
+        border-radius: 50%;
+        background: #111;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-decoration: none;
+        opacity: 0;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        transition: all 0.6s ease;
+        z-index: 3;
+        font-size: 18px;
+        border: 2px solid white;
+      }
+
+      .avatar-container:hover .icon {
+        opacity: 1;
+      }
+
+      .icon-top {
+        transform: translate(-50%, -50%);
+      }
+      .avatar-container:hover .icon-top {
+        transform: translate(-50%, calc(-50% - var(--orbit-distance)));
+      }
+
+      .icon-right {
+        transform: translate(-50%, -50%);
+      }
+      .avatar-container:hover .icon-right {
+        transform: translate(calc(-50% + var(--orbit-distance)), -50%);
+      }
+
+      .icon-bottom {
+        transform: translate(-50%, -50%);
+      }
+      .avatar-container:hover .icon-bottom {
+        transform: translate(-50%, calc(-50% + var(--orbit-distance)));
+      }
+
+      .icon-left {
+        transform: translate(-50%, -50%);
+      }
+      .avatar-container:hover .icon-left {
+        transform: translate(calc(-50% - var(--orbit-distance)), -50%);
+      }
+
+      .icon:hover {
+        background: var(--neon);
+        color: #000;
+        box-shadow: 0 0 30px rgba(0, 255, 204, 0.8);
+        transform: scale(1.15);
+      }
+
+      /* HERO NAME */
+      .hero-name {
+        position: absolute;
+        top: calc(62% + var(--avatar-size) / 2 + 20px);
+        text-align: center;
+        z-index: 5;
+      }
+
+      .hero-name h1 {
+        font-size: 60px;
+      }
+      .hero-name p {
+        color: #ccc;
+        font-size: 18px;
+      }
+
+      /* CONTENT */
+      section.content {
+        min-height: 100vh;
+        padding: 100px 50px;
+        background: white;
+      }
+      section.content h2 {
+        color: black;
+        font-size: 40px;
+      }
+      section.content ul {
+        color: black;
+        padding: 5px;
+        width: 70%;
+        font-size: 16px;
+        background-color: #f0e9dc;
+        border-radius: 15px;
+        box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2);
+      }
+      section.content ul li {
+        list-style-type: square;
+        padding: 4px;
+      }
+      section.content .header {
+        color: black;
+        justify-content: center;
+        padding: 5px;
+        background-color: rgb(205, 248, 205);
+        display: flex;
+        max-width: 30%;
+        border-radius: 15px;
+        transition: all 0.7s;
+        box-shadow: 5px 5px 10px rgba(205, 248, 205, 0.2);
+      }
+
+      section.content .header:hover {
+        background-color: aquamarine;
+        max-width: 70%;
+        box-shadow: 5px 5px 10px rgba(0, 255, 179, 0.4);
+      }
+      section.content .project-name {
+        color: black;
+        padding: 7px;
+        background-color: rgb(234, 251, 160);
+        max-width: 30%;
+        border-radius: 15px;
+        box-shadow: 5px 5px 10px rgba(234, 251, 160, 0.2);
+        text-align: center;
+        margin: 0 auto;
+      }
+      section.content .project-description {
+        color: black;
+        padding: 5px;
+        background-color: rgb(232, 235, 190);
+        max-width: 50%;
+        border-radius: 15px;
+        box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        margin: 0 auto;
+      }
+
+      img {
+        box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2);
+        transition: all 0.7s;
+      }
+      img:hover {
+        box-shadow: 5px 5px 10px rgba(2, 255, 200, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- CURSOR LIGHT -->
+    <div class="cursor-light"></div>
+
+    <!-- MINI MENU -->
+    <div class="menu-toggle" id="menuToggle">☰</div>
+    <nav class="sub-menu" id="subMenu">
+      <!-- White silhouette SVGs -->
+      <a href="#home" title="Home">
+        <svg viewBox="0 0 24 24" stroke-width="2">
+          <path
+            d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"
+          />
+        </svg>
+      </a>
+      <a href="#about" title="About">
+        <svg viewBox="0 0 24 24" stroke-width="2">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+        </svg>
+      </a>
+      <a href="#education" title="Education">
+        <svg viewBox="0 0 24 24" stroke-width="2">
+          <path d="M2 7l10-4 10 4-10 4z" />
+          <path d="M6 10v5c0 2 12 2 12 0v-5" />
+        </svg>
+      </a>
+      <a href="#skills" title="Skills" class="gear">
+        <svg viewBox="0 0 24 24" stroke-width="2">
+          <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+          <path
+            d="M19.4 15a7.9 7.9 0 0 0 .1-6l2-1-2-4-2 1a8 8 0 0 0-5-2l-1-2h-4l-1 2a8 8 0 0 0-5 2l-2-1-2 4 2 1a7.9 7.9 0 0 0 .1 6l-2 1 2 4 2-1a8 8 0 0 0 5 2l1 2h4l1-2a8 8 0 0 0 5-2l2 1 2-4z"
+          />
+        </svg>
+      </a>
+      <a href="#experience" title="Experience">
+        <svg viewBox="0 0 24 24" stroke-width="2">
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M9 7V5h6v2" />
+        </svg>
+      </a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="avatar-container">
+        <img src="avatar.jpg" class="avatar" alt="Avatar" />
+        <!-- Orbit icons -->
+        <a href="#skills" class="icon icon-top">Skills</a>
+        <a href="#education" class="icon icon-right">Education</a>
+        <a href="#experience" class="icon icon-bottom">Experience</a>
+        <a href="#about" class="icon icon-left">About</a>
+      </div>
+      <div class="hero-name">
+        <h1>R Aravinthan</h1>
+        <p>Computer Engineer</p>
+      </div>
+    </section>
+
+    <!-- CONTENT -->
+    <section class="content" id="about">
+      <h2>About</h2>
+      <br />
+      <br />
+      <p class="header"><strong>Hobbies:</strong></p>
+      <br />
+      <ul>
+        <li>
+          <strong>Movies, TV Shows, and Books</strong>: I enjoy diving into a
+          variety of genres, which inspire creativity and critical thinking.
+        </li>
+        <li>
+          <strong>Coding & Development</strong>: I enjoy experimenting with
+          programming languages and building projects.
+        </li>
+        <li>
+          <strong>Fitness & Outdoor Activities</strong>: Hiking and running help
+          me maintain a balanced lifestyle.
+        </li>
+        <li>
+          <strong>Art</strong>: I enjoy drawing as it allows me to express my
+          creative side and helps me relax.
+        </li>
+      </ul>
+      <div style="display: flex; justify-content: center">
+        <img
+          src="Art.jpeg"
+          style="transform: rotate(-90deg)"
+          width="450px"
+          height="800px"
+          title="My Art"
+        />
+      </div>
+      <p class="header"><strong>Personal Beliefs:</strong></p>
+      <br />
+      <ul>
+        <li>
+          <strong>Continuous Learning</strong>: I believe in the power of
+          education and self-improvement.
+        </li>
+        <li>
+          <strong>Impactful Technology</strong>: Technology should serve
+          humanity and contribute positively to society.
+        </li>
+        <li>
+          <strong>Collaboration & Respect</strong>: Working as a team,
+          respecting diverse opinions, and valuing each contribution leads to
+          success.
+        </li>
+      </ul>
+      <br />
+      <br />
+      <p class="header"><strong>Personality:</strong></p>
+      <br />
+      <ul>
+        <li>
+          <strong>Empathetic & Supportive</strong>: I gravitate toward helping
+          others, ensuring everyone feels heard and supported.
+        </li>
+        <li>
+          <strong>Organized & Goal-Oriented</strong>: I approach projects
+          methodically, ensuring that every task aligns with the bigger
+          objective.
+        </li>
+        <li>
+          <strong>Innovative & Strategic Thinker</strong>: I blend creative and
+          analytical thinking to find solutions that push boundaries.
+        </li>
+      </ul>
+    </section>
+    <section class="content" id="education">
+      <h2>Education</h2>
+      <br />
+      <br />
+      <br />
+      <br />
+      <p class="header">
+        <strong>My Educational Pathway:</strong>
+      </p>
+      <br />
+      <img
+        class="educational_pathway"
+        src="Educational_pathway.png"
+        width="960"
+        height="540"
+      />
+    </section>
+    <section class="content" id="skills">
+      <h2>Skills</h2>
+      <br />
+      <p class="header">
+        <strong>Things My Colleagues Complement About Me:</strong>
+      </p>
+      <br />
+      <ul>
+        <li>
+          <strong>Leadership & Teamwork</strong>: I am often praised for my
+          ability to lead projects and guide teams towards achieving our goals
+          effectively.
+        </li>
+        <li>
+          <strong>Problem-Solving & Innovation</strong>: My peers highlight my
+          knack for breaking down complex problems into manageable components
+          and finding creative, yet efficient, solutions.
+        </li>
+        <li>
+          <strong>Empathy & Communication</strong>: My empathetic listening and
+          clear communication style are recognized as strengths, allowing me to
+          facilitate discussions and create an open, inclusive working
+          environment.
+        </li>
+      </ul>
+      <br />
+      <br />
+      <p class="header">
+        <strong>My Skills:</strong>
+      </p>
+      <br />
+      <ul>
+        <li>
+          <strong>Attention to Detail</strong>: I consistently focus on the
+          finer details, ensuring precision in both design and execution across
+          my projects
+        </li>
+        <li>
+          <strong>Adaptability and Learning Mindset</strong>:I quickly adapt to
+          new technologies and continuously seek ways to expand my engineering
+          skill set
+        </li>
+        <li>
+          <strong>Creativity & Innovation</strong>: I have the ability to think
+          outside the box allows you to come up with unique and practical
+          solutions to engineering problems
+        </li>
+      </ul>
+    </section>
+    <section class="content" id="experience">
+      <h2>Experience</h2>
+      <br />
+      <p
+        class="header"
+        style="
+          max-width: 50%;
+          background-color: rgb(205, 248, 205);
+          box-shadow: 5px 5px 10px rgba(205, 248, 205, 0.2);
+          margin: 0 auto;
+        "
+      >
+        <strong>Projects I have done</strong>
+      </p>
+      <br />
+      <br />
+      <p class="project-name">
+        <strong>StudyBuddy Finder</strong>
+      </p>
+      <br />
+      <p class="project-description">
+        The StudyBuddy Finder is an application designed to connect students
+        with study partners based on their academic interests and goals. It
+        matches users with peers who have similar study preferences, helping
+        them collaborate and improve their learning experience.
+      </p>
+      <br />
+      <div style="display: flex; justify-content: center">
+        <img
+          src="StudyBuddy-Login.jpeg"
+          width="400px"
+          height="400px"
+          title="login"
+        />
+        <img
+          src="StudyBuddy-HomePage.jpeg"
+          width="400px"
+          height="400px"
+          title="Home Page"
+          style="margin-left: 3%"
+        />
+        <img
+          src="StudyBuddy-ProfilePage.jpeg"
+          width="400px"
+          height="400px"
+          title="Profile Page"
+          style="margin-left: 3%"
+        />
+      </div>
+      <br />
+      <br />
+      <p class="project-name">
+        <strong>Flood Monitoring and Response System with IoT</strong>
+      </p>
+      <br />
+      <p class="project-description">
+        The Flood Monitoring and Response System with IoT uses sensors to
+        monitor water levels and environmental conditions in real-time. It sends
+        automated alerts and triggers responses to mitigate flood risks. This
+        system enhances safety by providing timely warnings and enabling
+        efficient disaster management.The readings and computed values are sent
+        to a dashboard and displayed in real-time.
+      </p>
+      <br />
+      <div style="display: flex; justify-content: center">
+        <img
+          src="Flood Monitoring and Response System with IoT.jpeg"
+          width="400px"
+          height="600px"
+          style="margin-left: 10%"
+          title="Physical prototype"
+        />
+        <img
+          src="IoT image.jpeg"
+          width="600px"
+          height="390px"
+          style="margin-left: 4%"
+          title="IoT dashboard"
+        />
+      </div>
+      <br />
+      <br />
+    </section>
+  </body>
+  <script>
+    // MINI MENU TOGGLE
+    const menuToggle = document.getElementById("menuToggle");
+    const subMenu = document.getElementById("subMenu");
+    menuToggle.addEventListener("click", () => {
+      subMenu.classList.toggle("active");
+    });
+
+    // CURSOR LIGHT ONLY IN HERO
+    const cursorLight = document.querySelector(".cursor-light");
+    const hero = document.querySelector(".hero");
+    hero.addEventListener("mousemove", (e) => {
+      cursorLight.style.left = e.clientX + "px";
+      cursorLight.style.top = e.clientY + "px";
+    });
+    hero.addEventListener("mouseenter", () => {
+      cursorLight.style.opacity = "1";
+    });
+    hero.addEventListener("mouseleave", () => {
+      cursorLight.style.opacity = "0";
+    });
+  </script>
+</html>
